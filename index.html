@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Cinema Allocator</title>
+    <meta name="description" content="Pick a film and a showtime, and the Smart Cinema Allocator finds the best seats for your group." />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="mark" href="#top">Smart Cinema Allocator</a>
+      <nav aria-label="Sections">
+        <a href="#top">Programme</a>
+        <a href="#allocate">Allocate</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Hero: tonight's programme and the curved screen -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <h1 id="hero-title" class="sr-only">Smart Cinema Allocator</h1>
+        <ol class="programme" id="programme" aria-label="Tonight's films"></ol>
+
+        <div class="band" id="band">
+          <div class="band-track" id="band-track"></div>
+          <div class="now" aria-live="polite">
+            <p class="now-title" id="now-title">Salt Moon</p>
+            <p class="now-meta" id="now-meta">Drama</p>
+          </div>
+        </div>
+
+        <a class="hero-cue" href="#allocate">Find the best seats</a>
+      </section>
+
+      <!-- The allocator -->
+      <section class="alloc" id="allocate" aria-labelledby="alloc-title">
+        <div class="alloc-head">
+          <h2 id="alloc-title" class="big">Best seats, found <span class="gold">in a blink</span></h2>
+          <dl class="caption">
+            <dt class="sr-only">Film</dt><dd id="cap-film">Salt Moon</dd>
+            <dt class="sr-only">Time</dt><dd id="cap-time">Tonight</dd>
+            <dt class="sr-only">Hall</dt><dd id="cap-hall">Hall 1</dd>
+          </dl>
+        </div>
+
+        <div class="alloc-body">
+          <div class="controls" id="controls">
+            <fieldset>
+              <legend>Showtime</legend>
+              <div class="segs" id="times"></div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Group</legend>
+              <div class="stepper">
+                <button type="button" id="minus" aria-label="Fewer people">&minus;</button>
+                <output id="count" aria-live="polite">4</output>
+                <button type="button" id="plus" aria-label="More people">+</button>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Seat type</legend>
+              <div class="segs">
+                <button type="button" class="seg" data-tier="any" aria-pressed="true">Any</button>
+                <button type="button" class="seg" data-tier="standard" aria-pressed="false">Standard</button>
+                <button type="button" class="seg" data-tier="recliner" aria-pressed="false">Recliner</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="toggles">
+              <legend>Preferences</legend>
+              <label class="toggle"><input type="checkbox" data-pref="center" checked /><span>Dead centre</span></label>
+              <label class="toggle"><input type="checkbox" data-pref="aisle" /><span>Aisle seat</span></label>
+              <label class="toggle"><input type="checkbox" data-pref="access" /><span>Wheelchair space</span></label>
+            </fieldset>
+
+            <button type="button" class="find" id="find">Find my seats</button>
+          </div>
+
+          <div class="map-wrap">
+            <div class="map" id="map">
+              <div class="valance" aria-hidden="true"></div>
+              <div class="drape l" aria-hidden="true"></div>
+              <div class="drape r" aria-hidden="true"></div>
+              <div class="screen" aria-hidden="true">
+                <svg viewBox="0 0 600 60" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#f3d99b" stop-opacity="0.26" />
+                      <stop offset="1" stop-color="#ece3d3" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M20 12 Q300 -6 580 12 L560 60 Q300 44 40 60 Z" fill="url(#beam)" />
+                  <path d="M20 12 Q300 -6 580 12" fill="none" stroke="#f3d99b" stroke-width="2.5" stroke-linecap="round" />
+                </svg>
+                <span>Screen</span>
+              </div>
+              <div class="seats" id="seats" role="group" aria-label="Seat map"></div>
+              <div class="legend">
+                <span><i class="seat"></i>Free</span>
+                <span><i class="seat taken"></i>Taken</span>
+                <span><i class="seat on"></i>Yours</span>
+                <span><i class="seat recliner"></i>Recliner</span>
+                <span><i class="seat accessible"></i>Wheelchair</span>
+                <label class="heat"><input type="checkbox" id="heat" /><span>Seat heat</span></label>
+              </div>
+            </div>
+
+            <div class="panel" aria-live="polite">
+              <p class="empty" id="empty">Set your group and press Find my seats</p>
+              <div class="result" id="result" hidden>
+                <div class="score-block">
+                  <p class="label" id="result-label">Best match</p>
+                  <p class="score"><span id="score">0</span><small>/100</small></p>
+                </div>
+                <div class="result-info">
+                  <p class="seat-list" id="seat-list"></p>
+                  <ul class="reasons" id="reasons"></ul>
+                </div>
+                <div class="result-cta">
+                  <p class="total" id="total">₹0</p>
+                  <button type="button" class="find" id="hold">Hold these seats</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Smart Cinema Allocator</span>
+      <span class="api-badge" id="api-badge" hidden>Connected to C backend</span>
+    </footer>
+
+    <dialog class="ticket" id="ticket" aria-labelledby="t-film">
+      <img id="t-img" alt="" width="600" height="400" />
+      <div class="t-body">
+        <p class="label">Seats held</p>
+        <h3 id="t-film" class="t-film"></h3>
+        <dl class="caption">
+          <dt class="sr-only">Time</dt><dd id="t-time"></dd>
+          <dt class="sr-only">Hall</dt><dd id="t-hall"></dd>
+          <dt class="sr-only">Seats</dt><dd id="t-seats"></dd>
+        </dl>
+        <div class="t-foot">
+          <span id="t-code"></span>
+          <span id="t-total"></span>
+        </div>
+        <button type="button" class="find" id="ticket-close">Done</button>
+      </div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
